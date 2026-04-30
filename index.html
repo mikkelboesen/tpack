@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPACK in situ - Analyseværktøj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-elevated: #FFFFFF;
+    --text: #1F1F1F;
+    --text-secondary: #5C5C5C;
+    --text-muted: #8B8B8B;
+    --border: #E6E0D6;
+    --border-strong: #D4CDB8;
+    --accent: #1E3A5F;
+    --accent-hover: #16294A;
+    --tk-color: #D4849C;
+    --tk-bg: #FCF0F3;
+    --pk-color: #C9A227;
+    --pk-bg: #FBF5DC;
+    --ck-color: #5B8DBF;
+    --ck-bg: #EBF2F9;
+    --pck-color: #8C9C5E;
+    --tck-color: #A56A88;
+    --tpk-color: #B89344;
+    --tpack-color: #6B4A7A;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 500;
+    line-height: 1.25;
+    margin: 0 0 0.5em 0;
+  }
+
+  /* Header */
+  .top-bar {
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .top-bar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .top-bar h1 {
+    font-size: 22px;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .top-bar h1 span {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .top-actions { display: flex; gap: 8px; }
+
+  /* Container */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: #F5F0E5; border-color: #B8AF98; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .btn-ghost:hover { background: var(--border); }
+
+  .btn-small { padding: 4px 10px; font-size: 13px; }
+
+  /* Intro panel */
+  .intro {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+
+  .intro h2 { font-size: 24px; }
+
+  .intro p { color: var(--text-secondary); margin: 0 0 16px 0; }
+
+  /* Forløbs-info */
+  .forlob-info {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .forlob-info h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .input-grid { grid-template-columns: 1fr; }
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  input[type="text"], textarea {
+    font-family: inherit;
+    font-size: 15px;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: white;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+
+  /* Venn diagram */
+  .venn-wrap {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .venn-wrap h3 { font-size: 18px; margin-bottom: 8px; }
+
+  .venn-wrap p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 16px 0;
+  }
+
+  #venn-svg {
+    max-width: 460px;
+    width: 100%;
+    height: auto;
+  }
+
+  .venn-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Component sections */
+  .component-section {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--text-muted);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    scroll-margin-top: 80px;
+  }
+
+  .component-section[data-comp="CK"] { border-left-color: var(--ck-color); }
+  .component-section[data-comp="PK"] { border-left-color: var(--pk-color); }
+  .component-section[data-comp="TK"] { border-left-color: var(--tk-color); }
+  .component-section[data-comp="PCK"] { border-left-color: var(--pck-color); }
+  .component-section[data-comp="TCK"] { border-left-color: var(--tck-color); }
+  .component-section[data-comp="TPK"] { border-left-color: var(--tpk-color); }
+  .component-section[data-comp="TPACK"] { border-left-color: var(--tpack-color); border-left-width: 6px; }
+
+  .component-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .component-title {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .component-code {
+    font-family: 'Roboto Slab', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .component-section[data-comp="CK"] .component-code { color: var(--ck-color); }
+  .component-section[data-comp="PK"] .component-code { color: var(--pk-color); }
+  .component-section[data-comp="TK"] .component-code { color: var(--tk-color); }
+  .component-section[data-comp="PCK"] .component-code { color: var(--pck-color); }
+  .component-section[data-comp="TCK"] .component-code { color: var(--tck-color); }
+  .component-section[data-comp="TPK"] .component-code { color: var(--tpk-color); }
+  .component-section[data-comp="TPACK"] .component-code { color: var(--tpack-color); }
+
+  .component-name {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .component-prompt {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 16px 0;
+    font-style: italic;
+  }
+
+  /* Hint section */
+  .hint-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .hint-toggle {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .hint-toggle:hover { background: var(--border); }
+
+  .hint-toggle::after {
+    content: '＋';
+    font-size: 18px;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+
+  .hint-block.open .hint-toggle::after { content: '－'; }
+
+  .hint-content {
+    display: none;
+    padding: 0 16px 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hint-block.open .hint-content { display: block; }
+
+  .hint-layer {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    display: none;
+  }
+
+  .hint-layer.visible { display: block; }
+
+  .hint-layer-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .hint-layer[data-layer="start"] .hint-layer-label { background: #E8F1F8; color: #2A5C8C; }
+  .hint-layer[data-layer="uddyb"] .hint-layer-label { background: #F4ECCF; color: #7A5A1F; }
+  .hint-layer[data-layer="udfordr"] .hint-layer-label { background: #F1DDD6; color: #8B3D29; }
+
+  .hint-next {
+    margin-top: 12px;
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .hint-next:hover { background: var(--bg); border-style: solid; }
+
+  /* Tag input */
+  .tag-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tag-input-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .tag-input-wrap:focus-within { border-color: var(--accent); background: white; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .tag-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .tag-remove:hover { color: #B8341F; }
+
+  .tag-input {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 4px;
+  }
+
+  .tag-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    margin-bottom: 0;
+  }
+
+  /* Complexity */
+  .complexity-section {
+    background: linear-gradient(180deg, #F4EFE2, #FAF7F2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .complexity-badge {
+    display: inline-block;
+    padding: 8px 24px;
+    font-family: 'Roboto Slab', serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 30px;
+    margin: 12px 0;
+  }
+
+  .complexity-badge.simple { background: #E8F1F8; color: #2A5C8C; }
+  .complexity-badge.moderate { background: #F4ECCF; color: #7A5A1F; }
+  .complexity-badge.complex { background: #F1DDD6; color: #8B3D29; }
+  .complexity-badge.empty { background: var(--border); color: var(--text-muted); }
+
+  .complexity-stats {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin-top: 16px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .complexity-note {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 16px;
+    font-style: italic;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .complexity-info {
+    display: none;
+    max-width: 640px;
+    margin: 16px auto 0 auto;
+    text-align: left;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+
+  .complexity-info.open { display: block; }
+
+  .complexity-info-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .complexity-info-row:last-child { border-bottom: none; }
+
+  .complexity-info-row .vignette-tag {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Next step */
+  .next-step-section {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+
+  .next-step-section h3 { font-size: 20px; }
+
+  .next-step-section p { color: var(--text-secondary); margin: 0 0 20px 0; }
+
+  .next-step-q {
+    margin-bottom: 18px;
+  }
+
+  .next-step-q label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+
+  /* Export */
+  .export-section {
+    background: var(--accent);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .export-section h3 { color: white; font-size: 22px; }
+
+  .export-section p { color: rgba(255,255,255,0.85); margin: 0 0 20px 0; }
+
+  .btn-export {
+    background: white;
+    color: var(--accent);
+    border-color: white;
+    font-size: 16px;
+    padding: 12px 28px;
+  }
+
+  .btn-export:hover { background: #F5F0E5; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(31, 31, 31, 0.5);
+    display: none;
+    z-index: 100;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 40px 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    max-width: 760px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    margin: auto;
+  }
+
+  .modal-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .modal-header h2 { margin: 0; font-size: 22px; }
+  .modal-header p { margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px; }
+
+  .modal-body { padding: 24px 28px; }
+
+  .vignette {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    background: var(--bg);
+  }
+
+  .vignette-meta {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .vignette-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .vignette-tag.simple { background: #E8F1F8; color: #2A5C8C; }
+  .vignette-tag.moderate { background: #F4ECCF; color: #7A5A1F; }
+  .vignette-tag.complex { background: #F1DDD6; color: #8B3D29; }
+  .vignette-tag.modeksempel { background: #ECECEC; color: #555; }
+  .vignette-tag.mislykket { background: #F0E0E5; color: #6E2A4A; }
+  .vignette-tag.fag { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .vignette h4 {
+    font-size: 16px;
+    margin: 4px 0 8px 0;
+  }
+
+  .vignette-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .vignette-hint-toggle {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    font-weight: 500;
+  }
+
+  .vignette-hint-toggle:hover { text-decoration: underline; }
+
+  .vignette-hint {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #F4EFE2;
+    border-left: 3px solid var(--pk-color);
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    display: none;
+  }
+
+  .vignette.show-hint .vignette-hint { display: block; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+
+  /* Status indicator */
+  .save-status {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .top-bar, .venn-actions, .export-section, .next-step-section,
+    .hint-toggle, .hint-content, .modal-overlay, .top-actions,
+    .tag-input, .tag-remove, footer, .save-status,
+    #complexityInfoToggle, .complexity-info {
+      display: none !important;
+    }
+    main { max-width: 100%; padding: 0; }
+    .component-section, .forlob-info, .complexity-section, .venn-wrap, .intro {
+      page-break-inside: avoid;
+      box-shadow: none;
+      border: 1px solid #ccc;
+      margin-bottom: 16px;
+      padding: 16px 20px;
+    }
+    .intro { display: none; }
+    .component-section { border-left-width: 6px; }
+    textarea, input[type="text"] {
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      resize: none !important;
+      min-height: auto !important;
+    }
+    .tag-input-wrap { border: none; padding: 0; background: transparent; }
+    .tag { background: #f5f5f5; }
+    h1, h2, h3, h4 { color: black !important; }
+    a { color: black; text-decoration: none; }
+    .complexity-section { background: #f9f5e8 !important; }
+    #venn-svg { max-width: 320px; }
+    .print-only { display: block !important; }
+    .print-header {
+      display: block !important;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #1F1F1F;
+    }
+    .print-header h1 { font-size: 22pt; margin: 0 0 4px 0; }
+    .print-header p { margin: 0; color: #555; font-size: 11pt; }
+  }
+
+  .print-only { display: none; }
+  .print-header { display: none; }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="top-bar-inner">
+    <h1>TPACK <span>in situ</span></h1>
+    <div class="top-actions">
+      <span class="save-status" id="saveStatus"></span>
+      <button class="btn btn-small" onclick="openModal('inspirationModal')">Inspiration</button>
+      <button class="btn btn-small btn-ghost" onclick="openModal('aboutModal')">Om appen</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<div class="print-header">
+  <h1 id="printTitle">TPACK-analyse</h1>
+  <p id="printSubtitle"></p>
+</div>
+
+<section class="intro">
+  <h2>Analyse af dit eget didaktiske design</h2>
+  <p>Dette værktøj guider dig gennem en TPACK-analyse af et konkret undervisningsforløb fra din egen praksis. Du arbejder dig gennem syv felter (faglig viden, pædagogisk viden, teknologisk viden, plus deres overlap) og bliver undervejs tilbudt hint-spørgsmål der presser dig fra beskrivelse mod analyse. Til sidst får du en kompleksitetsvurdering og kan eksportere det hele som PDF.</p>
+  <p>Værktøjet gemmer automatisk i din browser. Når du er færdig, eksporter eller print din analyse, så du har den uden for browseren.</p>
+</section>
+
+<section class="forlob-info">
+  <h3>Dit forløb</h3>
+  <div class="input-grid">
+    <div>
+      <label class="field-label" for="forlobTitel">Forløbets titel</label>
+      <input type="text" id="forlobTitel" placeholder="F.eks. Digitale teknologier i erhvervsrettede uddannelser">
+    </div>
+    <div>
+      <label class="field-label" for="forlobFag">Fag eller område</label>
+      <input type="text" id="forlobFag" placeholder="F.eks. flipped learning">
+    </div>
+  </div>
+</section>
+
+<section class="venn-wrap">
+  <h3>TPACK-modellen</h3>
+  <p>Felterne her bliver markeret efterhånden som du udfylder dem nedenfor</p>
+  <svg id="venn-svg" viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <style>
+        .venn-circle { fill-opacity: 0.18; stroke-width: 2; transition: fill-opacity 0.3s, stroke-width 0.3s; }
+        .venn-circle.filled { fill-opacity: 0.55; stroke-width: 3; }
+        .venn-label { font-family: 'Roboto Slab', serif; font-weight: 500; text-anchor: middle; }
+        .venn-overlap-label { font-family: 'Roboto', sans-serif; font-weight: 500; text-anchor: middle; font-size: 12px; fill: #333; opacity: 0.4; transition: opacity 0.3s; }
+        .venn-overlap-label.filled { opacity: 1; }
+      </style>
+    </defs>
+    <!-- TK circle (top) -->
+    <circle id="circle-TK" class="venn-circle" cx="230" cy="140" r="95" fill="#D4849C" stroke="#A8526B"/>
+    <!-- PK circle (bottom-left) -->
+    <circle id="circle-PK" class="venn-circle" cx="175" cy="235" r="95" fill="#C9A227" stroke="#8E7218"/>
+    <!-- CK circle (bottom-right) -->
+    <circle id="circle-CK" class="venn-circle" cx="285" cy="235" r="95" fill="#5B8DBF" stroke="#3A6890"/>
+
+    <!-- Main labels -->
+    <text class="venn-label" x="230" y="80" font-size="18" fill="#A8526B">TK</text>
+    <text class="venn-label" x="130" y="295" font-size="18" fill="#8E7218">PK</text>
+    <text class="venn-label" x="330" y="295" font-size="18" fill="#3A6890">CK</text>
+
+    <!-- Overlap labels -->
+    <text id="label-TPK" class="venn-overlap-label" x="185" y="195">TPK</text>
+    <text id="label-TCK" class="venn-overlap-label" x="275" y="195">TCK</text>
+    <text id="label-PCK" class="venn-overlap-label" x="230" y="265">PCK</text>
+    <text id="label-TPACK" class="venn-overlap-label" x="230" y="220" font-weight="700" font-size="13">TPACK</text>
+  </svg>
+  <div class="venn-actions">
+    <button class="btn" onclick="openModal('inspirationModal')">Åbn inspiration</button>
+  </div>
+</section>
+
+<!-- Components: CK, PK, TK first (basic), then PCK, TCK, TPK (overlaps), then TPACK -->
+
+<!-- CK -->
+<section class="component-section" data-comp="CK" id="section-CK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">CK</span>
+      <span class="component-name">Faglig viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer hvilke fagspecifikke mål det didaktiske design adresserer, og hvorvidt disse er vigtige i den konkrete sammenhæng.</p>
+  <div class="hint-block" id="hint-CK">
+    <button class="hint-toggle" onclick="toggleHint('CK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvilke faglige mål eller kompetencer adresserer dit forløb helt konkret?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Er målene formuleret som færdigheder, viden eller forståelse, og hvor i bekendtgørelsen eller læreplanen står de?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Hvis en kollega fra et helt andet fag læste dine mål, ville hun kunne forstå hvad eleverne skal kunne bagefter?</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('CK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="CK" placeholder="Beskriv det faglige indhold og målene for forløbet..."></textarea>
+  <div class="tag-section">
+    <label class="field-label">Faglige mål (tilføj som tags)</label>
+    <div class="tag-input-wrap" data-tag-group="CK-mal">
+      <input type="text" class="tag-input" placeholder="Skriv et fagligt mål og tryk Enter">
+    </div>
+    <p class="tag-hint">Antallet af mål bruges til kompleksitetsvurderingen</p>
+  </div>
+</section>
+
+<!-- PK -->
+<section class="component-section" data-comp="PK" id="section-PK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">PK</span>
+      <span class="component-name">Pædagogisk viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer hvilke pædagogiske strategier det didaktiske design adresserer, og hvorvidt disse er vigtige i den konkrete sammenhæng.</p>
+  <div class="hint-block" id="hint-PK">
+    <button class="hint-toggle" onclick="toggleHint('PK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvilke pædagogiske strategier eller arbejdsformer bruger du?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Hvorfor netop disse, og hvad ved du om dine elever der gør dem velegnede?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Bruger du strategierne fordi de virker, eller fordi de er bekvemme?</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('PK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="PK" placeholder="Beskriv dine pædagogiske valg og arbejdsformer..."></textarea>
+</section>
+
+<!-- TK -->
+<section class="component-section" data-comp="TK" id="section-TK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">TK</span>
+      <span class="component-name">Teknologisk viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer anvendelsen af teknologi (f.eks. aktiviteter understøttet af teknologi), som er til stede i det didaktiske design, og deres egnethed til den konkrete sammenhæng.</p>
+  <div class="hint-block" id="hint-TK">
+    <button class="hint-toggle" onclick="toggleHint('TK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvilke konkrete teknologier (gerne med navn) indgår, og til hvilke aktiviteter?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Hvilken funktion har teknologien (formidling, samarbejde, produktion, vurdering, øvelse)?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Kunne du opnå det samme med en anden teknologi, og hvorfor valgte du netop denne?</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('TK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="TK" placeholder="Beskriv hvilke teknologier der indgår og hvad de bruges til..."></textarea>
+  <div class="tag-section">
+    <label class="field-label">Teknologier (tilføj som tags)</label>
+    <div class="tag-input-wrap" data-tag-group="TK-tek">
+      <input type="text" class="tag-input" placeholder="Skriv en teknologi og tryk Enter">
+    </div>
+    <p class="tag-hint">Antallet af teknologier bruges til kompleksitetsvurderingen</p>
+  </div>
+</section>
+
+<!-- PCK -->
+<section class="component-section" data-comp="PCK" id="section-PCK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">PCK</span>
+      <span class="component-name">Pædagogisk faglig viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer hvordan de valgte pædagogiske strategier understøtter de faglige mål i det didaktiske design.</p>
+  <div class="hint-block" id="hint-PCK">
+    <button class="hint-toggle" onclick="toggleHint('PCK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvordan understøtter din pædagogiske strategi de faglige mål?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Er der særlige misforståelser ved netop dette stof, og tager din strategi højde for det?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Hvis målet var et andet (f.eks. analyse i stedet for memorering), ville du så vælge samme strategi?</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('PCK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="PCK" placeholder="Beskriv samspillet mellem pædagogisk strategi og fagligt indhold..."></textarea>
+</section>
+
+<!-- TCK -->
+<section class="component-section" data-comp="TCK" id="section-TCK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">TCK</span>
+      <span class="component-name">Teknologisk faglig viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer hvordan teknologianvendelsen understøtter de faglige mål i det didaktiske design.</p>
+  <div class="hint-block" id="hint-TCK">
+    <button class="hint-toggle" onclick="toggleHint('TCK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvordan understøtter teknologien specifikt det faglige stof?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Kan teknologien repræsentere noget fagligt der er svært eller umuligt uden (visualisering, simulation, dataadgang)?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Forandrer teknologien hvad eleverne lærer, eller bare hvordan?</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('TCK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="TCK" placeholder="Beskriv hvordan teknologien understøtter det faglige indhold..."></textarea>
+</section>
+
+<!-- TPK -->
+<section class="component-section" data-comp="TPK" id="section-TPK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">TPK</span>
+      <span class="component-name">Teknologisk pædagogisk viden</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer hvordan teknologianvendelsen understøtter de pædagogiske strategier i det didaktiske design.</p>
+  <div class="hint-block" id="hint-TPK">
+    <button class="hint-toggle" onclick="toggleHint('TPK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Hvordan understøtter teknologien din pædagogiske strategi?</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Gør teknologien noget pædagogisk muligt som ellers ikke kunne lade sig gøre (anonymitet, samtidighed, hurtigt overblik)?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Eller bruger du teknologien fordi den er der? Hvis ja, er det ok, bare vær ærlig.</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('TPK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="TPK" placeholder="Beskriv hvordan teknologien understøtter dine pædagogiske valg..."></textarea>
+</section>
+
+<!-- TPACK -->
+<section class="component-section" data-comp="TPACK" id="section-TPACK">
+  <div class="component-header">
+    <div class="component-title">
+      <span class="component-code">TPACK</span>
+      <span class="component-name">Det integrerede samspil</span>
+    </div>
+  </div>
+  <p class="component-prompt">Vurderer samspillet mellem de valgte pædagogiske strategier, teknologianvendelsen og de udvalgte faglige mål, som grundlag for udbytterige og situationstilpassede læringsarenaer i den konkrete sammenhæng.</p>
+  <div class="hint-block" id="hint-TPACK">
+    <button class="hint-toggle" onclick="toggleHint('TPACK')">Vis hint</button>
+    <div class="hint-content">
+      <div class="hint-layer" data-layer="start">
+        <span class="hint-layer-label">Start</span>
+        <div>Beskriv en konkret undervisningssituation (5-10 minutter) hvor alle tre elementer faktisk smelter sammen.</div>
+      </div>
+      <div class="hint-layer" data-layer="uddyb">
+        <span class="hint-layer-label">Uddyb</span>
+        <div>Hvad ville gå tabt hvis du fjernede teknologien? Den pædagogiske strategi? Det specifikke faglige indhold?</div>
+      </div>
+      <div class="hint-layer" data-layer="udfordr">
+        <span class="hint-layer-label">Udfordr</span>
+        <div>Pareto og Willermark skelner mellem simple, moderate og komplekse designs. Hvor ligger dit, og hvad ville løfte det? Bemærk at kompleksitet ikke i sig selv er et kvalitetstegn, men kan indikere integration.</div>
+      </div>
+      <button class="hint-next" onclick="nextHintLayer('TPACK')">Næste hint</button>
+    </div>
+  </div>
+  <textarea data-field="TPACK" placeholder="Beskriv det samlede samspil i en konkret undervisningssituation..."></textarea>
+</section>
+
+<!-- Complexity -->
+<section class="complexity-section">
+  <h3 style="margin: 0;">Kompleksitetsvurdering</h3>
+  <div class="complexity-badge empty" id="complexityBadge">Ikke vurderet</div>
+  <div class="complexity-stats">
+    <div><strong id="statTech">0</strong> teknologier</div>
+    <div><strong id="statMal">0</strong> faglige mål</div>
+  </div>
+  <p class="complexity-note">Baseret på Pareto og Willermark (2018). Kompleksitet er ikke i sig selv et kvalitetstegn. Et simpelt design kan være velintegreret og effektivt. Et komplekst design med dårlig integration er ikke bedre end et simpelt der virker.</p>
+  <button class="btn btn-small btn-ghost" onclick="toggleComplexityInfo()" id="complexityInfoToggle" style="margin-top: 8px;">Hvad betyder vurderingen?</button>
+  <div class="complexity-info" id="complexityInfo">
+    <div class="complexity-info-row">
+      <span class="vignette-tag simple">Simpel</span>
+      <span>Op til 2 teknologianvendelser og op til 2 faglige mål. Et fokuseret design der gør én ting og gør den godt. Egnet når læringsmålet kræver dybde frem for bredde.</span>
+    </div>
+    <div class="complexity-info-row">
+      <span class="vignette-tag moderate">Moderat</span>
+      <span>3 til 4 teknologier og mål, eller en blanding. Et varieret design med flere komponenter i samspil. Det realistiske niveau for de fleste velgennemførte forløb.</span>
+    </div>
+    <div class="complexity-info-row">
+      <span class="vignette-tag complex">Kompleks</span>
+      <span>Mindst 5 af hver. Rigt og varieret design med mange subtasks. Kræver stærk integration for at fungere, ellers bliver det fragmenteret. Kompleksitet er en konsekvens af mange valg, ikke et mål i sig selv.</span>
+    </div>
+  </div>
+</section>
+
+<!-- Next step -->
+<section class="next-step-section">
+  <h3>Refleksion: Next step</h3>
+  <p>Du har nu brugt et digitalt værktøj til at lave en TPACK-analyse. Brug et øjeblik på at reflektere over selve værktøjet, fordi den øvelse er en del af jeres faglighed: I skal kunne vurdere digitale løsninger kritisk, ikke bare bruge dem.</p>
+  <div class="next-step-q">
+    <label for="nextStep1">Hvilken funktion savnede du undervejs?</label>
+    <textarea id="nextStep1" data-field="nextStep1" placeholder="Skriv dit svar..." style="min-height: 70px;"></textarea>
+  </div>
+  <div class="next-step-q">
+    <label for="nextStep2">Hvad ville have gjort dig hurtigere eller mere fokuseret?</label>
+    <textarea id="nextStep2" data-field="nextStep2" placeholder="Skriv dit svar..." style="min-height: 70px;"></textarea>
+  </div>
+  <div class="next-step-q">
+    <label for="nextStep3">Hvad ville få dig til at bruge denne app igen, eller anbefale den til en kollega?</label>
+    <textarea id="nextStep3" data-field="nextStep3" placeholder="Skriv dit svar..." style="min-height: 70px;"></textarea>
+  </div>
+</section>
+
+<!-- Export -->
+<section class="export-section">
+  <h3>Eksporter din analyse</h3>
+  <p>Gem analysen som PDF eller print den ud. Venn-diagrammet, alle felter og kompleksitetsvurderingen kommer med.</p>
+  <button class="btn btn-export" onclick="exportPDF()">Eksporter som PDF</button>
+</section>
+
+<footer>
+  TPACK-analyseværktøj baseret på Pareto og Willermark (2018), TPACK in situ. Lavet til faget Digitale teknologier i erhvervsrettede uddannelser.
+</footer>
+
+</main>
+
+<!-- Inspiration modal -->
+<div class="modal-overlay" id="inspirationModal" onclick="if(event.target===this) closeModal('inspirationModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Inspiration</h2>
+        <p>Otte korte eksempler på TPACK-design fra forskellige fag. Klik "Vis hint" for at se hvad der er værd at bemærke.</p>
+      </div>
+      <button class="btn btn-small btn-ghost" onclick="closeModal('inspirationModal')">Luk</button>
+    </div>
+    <div class="modal-body" id="vignetteContainer">
+      <!-- Vignettes injected via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- About modal -->
+<div class="modal-overlay" id="aboutModal" onclick="if(event.target===this) closeModal('aboutModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Om denne app</h2>
+        <p>Hvad den er, hvad den ikke er</p>
+      </div>
+      <button class="btn btn-small btn-ghost" onclick="closeModal('aboutModal')">Luk</button>
+    </div>
+    <div class="modal-body">
+      <p>Værktøjet er bygget til at understøtte din TPACK-analyse af et konkret undervisningsforløb. Den er bevidst <em>uden AI</em>. Hint-spørgsmålene er statiske og strukturerede i tre lag: start (få dig i gang), uddyb (gå dybere), udfordr (selvkritik).</p>
+      <p>Strukturen følger Pareto og Willermark (2018) som argumenterer for at TPACK skal vurderes <em>i situ</em>, altså i en konkret undervisningssituation, ikke som generel selvvurdering.</p>
+      <p><strong>Hvad appen kan, som et Word-dokument ikke kan:</strong></p>
+      <p>1. Visualisere TPACK-modellens overlap dynamisk efterhånden som du udfylder felterne. 2. Tilbyde lagvise hint-spørgsmål der presser fra beskrivelse mod analyse. 3. Beregne en kompleksitetsvurdering baseret på antal teknologier og faglige mål. 4. Stille refleksionsspørgsmål om appen selv ("next step"), så du øver dig i at vurdere digitale værktøjer kritisk.</p>
+      <p><strong>Hvad appen ikke kan:</strong></p>
+      <p>Den kan ikke vurdere kvaliteten af din analyse. Den kan ikke fortælle dig om dine valg er gode. Den kan strukturere refleksionen, men selve refleksionen er stadig dit arbejde.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========================================
+  // VIGNETTES DATA
+  // ========================================
+  const vignettes = [
+    {
+      title: "PowerPoint som tavleerstatning",
+      meta: [{label:"Modeksempel", cls:"modeksempel"},{label:"Pædagoguddannelse", cls:"fag"}],
+      text: "Underviser bruger en tekst-tung PowerPoint om Vygotskys nærmeste udviklingszone. De studerende noterer mens hun læser slides op. Bagefter diskuterer de begrebet i grupper. Pædagogisk strategi (formidling og diskussion) og indhold (teori) er fint hver for sig, men teknologien erstatter blot tavlen og tilfører ingen ny mulighed.",
+      hint: "Tilstedeværelse af teknologi er ikke i sig selv TPACK. Hvad ville gå tabt hvis hun skrev på tavlen i stedet?"
+    },
+    {
+      title: "Korte demovideoer",
+      meta: [{label:"Simpel TPACK", cls:"simple"},{label:"Sygeplejerskeuddannelse", cls:"fag"}],
+      text: "Underviser optager 90-sekunders videoer på sin telefon der demonstrerer korrekt håndhygiejne i kliniske situationer. Videoerne ligger i et fælles drev som de studerende tilgår på egne enheder under øvelsestimer. De kan spole tilbage og se igen.",
+      hint: "Designet er ukompliceret, men teknologien gør gentagelse af en flygtig demonstration mulig. Simpelt er ikke det samme som dårligt."
+    },
+    {
+      title: "Mentimeter til dilemmaer",
+      meta: [{label:"Moderat", cls:"moderate"},{label:"Læreruddannelse", cls:"fag"}],
+      text: "Underviser bruger Mentimeter til løbende afstemninger om dilemmaer i fagdidaktik. Studerende ser en case (\"Eleven nægter at læse op\"), afgiver anonymt valg mellem fire handlemuligheder, og underviser bygger diskussionen op om fordelingen af svar.",
+      hint: "Anonymiteten aktiverer også de tøvende studerende, og cases er tæt på faktisk lærerpraksis. Det er TPK og TCK i samspil."
+    },
+    {
+      title: "Cybersikkerhed med flerlags-platform",
+      meta: [{label:"Moderat", cls:"moderate"},{label:"IT-tekniker-uddannelse", cls:"fag"}],
+      text: "Underviser bygger et forløb om cybertrusler, malware og NIS2-regulering. Eleverne arbejder gennem en samlet platform hvor de møder cases fra virkelige sikkerhedshændelser, ser korte videoer der demonstrerer angrebsforløb, lytter til podcasts om mere abstrakte begreber, og tester deres forståelse i quizzer i eget tempo. Mindre gruppediskussioner kobler stoffet til deres kommende rolle som IT-teknikere i virksomheder.",
+      hint: "Teknologien er ikke ét værktøj men en sammensat platform hvor hver mediekanal gør det den er bedst til. Video formidler processer der er svære at forklare med ord, podcast giver plads til abstrakte begreber, quiz giver løbende selvtjek. Det stærke er at hver del har et formål der ikke kunne udfyldes lige så godt af de andre."
+    },
+    {
+      title: "Rehabiliteringsforløb med eksternt netværk",
+      meta: [{label:"Kompleks", cls:"complex"},{label:"Fysioterapeutuddannelse", cls:"fag"}],
+      text: "Studerende designer et rehabiliteringsforløb til en fiktiv patient. De bruger delt OneNote til kliniske data, holder ugentlige videoopkald med en fysioterapeut fra et kommunalt sundhedscenter der giver feedback, og afslutter med præsentation til medstuderende der spiller patient og pårørende.",
+      hint: "Mange teknologier, klar faglig progression, autentisk eksternt netværk. Kompleksiteten er ikke selvtilstrækkelig, den følger af de faglige og pædagogiske valg."
+    },
+    {
+      title: "Plan vs. realisering",
+      meta: [{label:"Mislykket realisering", cls:"mislykket"},{label:"Socialrådgiveruddannelse", cls:"fag"}],
+      text: "Underviser planlægger at studerende skal interviewe sagsbehandlere fra forskellige kommuner via Zoom om deres brug af digitale sagsbehandlingssystemer. På papiret en TPACK-kompleks design. I praksis: GDPR-bekymringer fra kommunerne fjernede halvdelen af interviewene, dårlig lyd gjorde optagelser ubrugelige, og analysen blev overfladisk fordi materialet var for sparsomt.",
+      hint: "En god plan er ikke det samme som en god gennemførelse. Pareto og Willermark's pointe om at design først kan vurderes i brug."
+    },
+    {
+      title: "Tagkonstruktion i SketchUp",
+      meta: [{label:"Kompleks", cls:"complex"},{label:"Tømreruddannelse", cls:"fag"}],
+      text: "Tømrerlærer lader eleverne designe et tagkonstruktionsforslag i SketchUp baseret på en konkret kundecase. De arbejder i grupper, og lærer hænger udskrifter af deres 3D-modeller op midt i værkstedet hvor svende fra branchen kommer forbi og giver feedback i en fastsat time. Eleverne bygger derefter en mockup i målestok 1:5.",
+      hint: "SketchUp muliggør hurtig iteration af komplekse 3D-løsninger som ellers kun kunne tegnes på papir. Det autentiske eksterne input fra svende gør at TPACK ikke bare er teknisk men også socialt forankret i faget."
+    },
+    {
+      title: "Selvobservation på tablet",
+      meta: [{label:"Simpel TPACK", cls:"simple"},{label:"Kokkeuddannelse", cls:"fag"}],
+      text: "Kokkelærer optager hver elev på telefon mens de udfører en konkret teknik (f.eks. filettering af fisk). Eleven ser videoen bagefter sammen med læreren og vurderer selv hvad der gik godt og hvad de vil ændre. Hver elev bygger en privat video-portfolio op over uddannelsen.",
+      hint: "Teknologien gør den studerendes egen praksis synlig for dem selv. Det er ikke instruktion, men selvobservation. Det ændrer hvad refleksion overhovedet kan være på en praktisk uddannelse hvor håndelaget er kernen."
+    }
+  ];
+
+  // ========================================
+  // STATE
+  // ========================================
+  const STORAGE_KEY = 'tpack_in_situ_data';
+
+  let state = {
+    forlobTitel: '',
+    forlobFag: '',
+    fields: { CK:'', PK:'', TK:'', PCK:'', TCK:'', TPK:'', TPACK:'' },
+    tags: { 'CK-mal': [], 'TK-tek': [] },
+    nextStep: { nextStep1: '', nextStep2: '', nextStep3: '' },
+    hintLayers: { CK:0, PK:0, TK:0, PCK:0, TCK:0, TPK:0, TPACK:0 }
+  };
+
+  // Storage helpers - bruger localStorage så data overlever browser-genstart
+  // Pakket i try/catch så appen ikke crasher hvis storage er blokeret (f.eks. privat browsing eller artifact-renderer)
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showSaveStatus();
+    } catch(e) {
+      // Storage blokeret eller fuld, fortsæt uden at gemme
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const loaded = JSON.parse(raw);
+        state = { ...state, ...loaded };
+        state.tags = { ...state.tags, ...(loaded.tags || {}) };
+        state.fields = { ...state.fields, ...(loaded.fields || {}) };
+        state.nextStep = { ...state.nextStep, ...(loaded.nextStep || {}) };
+        state.hintLayers = { ...state.hintLayers, ...(loaded.hintLayers || {}) };
+      }
+    } catch(e) {
+      // Storage utilgængelig, start med tom state
+    }
+    applyStateToUI();
+  }
+
+  let saveTimeout;
+  function showSaveStatus() {
+    const el = document.getElementById('saveStatus');
+    el.textContent = 'Gemt';
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => { el.textContent = ''; }, 1500);
+  }
+
+  let saveDebounce;
+  function debouncedSave() {
+    clearTimeout(saveDebounce);
+    saveDebounce = setTimeout(saveState, 600);
+  }
+
+  // ========================================
+  // APPLY STATE TO UI
+  // ========================================
+  function applyStateToUI() {
+    document.getElementById('forlobTitel').value = state.forlobTitel || '';
+    document.getElementById('forlobFag').value = state.forlobFag || '';
+    Object.keys(state.fields).forEach(key => {
+      const el = document.querySelector('[data-field="'+key+'"]');
+      if (el) el.value = state.fields[key] || '';
+    });
+    Object.keys(state.nextStep).forEach(key => {
+      const el = document.querySelector('[data-field="'+key+'"]');
+      if (el) el.value = state.nextStep[key] || '';
+    });
+    Object.keys(state.tags).forEach(key => renderTags(key));
+    updateVennDiagram();
+    updateComplexity();
+    updatePrintHeader();
+  }
+
+  // ========================================
+  // INPUTS
+  // ========================================
+  document.getElementById('forlobTitel').addEventListener('input', e => {
+    state.forlobTitel = e.target.value;
+    updatePrintHeader();
+    debouncedSave();
+  });
+  document.getElementById('forlobFag').addEventListener('input', e => {
+    state.forlobFag = e.target.value;
+    updatePrintHeader();
+    debouncedSave();
+  });
+
+  // Component fields
+  document.querySelectorAll('textarea[data-field]').forEach(el => {
+    const key = el.getAttribute('data-field');
+    el.addEventListener('input', e => {
+      if (key.startsWith('nextStep')) {
+        state.nextStep[key] = e.target.value;
+      } else {
+        state.fields[key] = e.target.value;
+        updateVennDiagram();
+      }
+      debouncedSave();
+    });
+  });
+
+  // ========================================
+  // TAGS
+  // ========================================
+  function renderTags(group) {
+    const wrap = document.querySelector('[data-tag-group="'+group+'"]');
+    if (!wrap) return;
+    // Remove existing tags but keep input
+    wrap.querySelectorAll('.tag').forEach(t => t.remove());
+    const input = wrap.querySelector('.tag-input');
+    state.tags[group].forEach((tag, idx) => {
+      const tagEl = document.createElement('span');
+      tagEl.className = 'tag';
+      tagEl.innerHTML = '<span></span><button class="tag-remove" aria-label="Fjern">×</button>';
+      tagEl.querySelector('span').textContent = tag;
+      tagEl.querySelector('.tag-remove').onclick = () => {
+        state.tags[group].splice(idx, 1);
+        renderTags(group);
+        updateComplexity();
+        debouncedSave();
+      };
+      wrap.insertBefore(tagEl, input);
+    });
+  }
+
+  document.querySelectorAll('.tag-input-wrap').forEach(wrap => {
+    const input = wrap.querySelector('.tag-input');
+    const group = wrap.getAttribute('data-tag-group');
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (val && !state.tags[group].includes(val)) {
+          state.tags[group].push(val);
+          renderTags(group);
+          updateComplexity();
+          debouncedSave();
+        }
+        input.value = '';
+      } else if (e.key === 'Backspace' && input.value === '' && state.tags[group].length > 0) {
+        state.tags[group].pop();
+        renderTags(group);
+        updateComplexity();
+        debouncedSave();
+      }
+    });
+    input.addEventListener('blur', () => {
+      const val = input.value.trim();
+      if (val && !state.tags[group].includes(val)) {
+        state.tags[group].push(val);
+        renderTags(group);
+        updateComplexity();
+        debouncedSave();
+        input.value = '';
+      }
+    });
+  });
+
+  // ========================================
+  // HINTS
+  // ========================================
+  function toggleHint(comp) {
+    const block = document.getElementById('hint-'+comp);
+    const isOpen = block.classList.toggle('open');
+    if (isOpen && state.hintLayers[comp] === 0) {
+      state.hintLayers[comp] = 1;
+      renderHintLayers(comp);
+      debouncedSave();
+    }
+    const btn = block.querySelector('.hint-toggle');
+    btn.textContent = isOpen ? 'Skjul hint' : 'Vis hint';
+  }
+
+  function nextHintLayer(comp) {
+    if (state.hintLayers[comp] < 3) {
+      state.hintLayers[comp]++;
+      renderHintLayers(comp);
+      debouncedSave();
+    }
+  }
+
+  function renderHintLayers(comp) {
+    const block = document.getElementById('hint-'+comp);
+    const layers = block.querySelectorAll('.hint-layer');
+    const visibleCount = state.hintLayers[comp];
+    layers.forEach((layer, idx) => {
+      if (idx < visibleCount) layer.classList.add('visible');
+      else layer.classList.remove('visible');
+    });
+    const nextBtn = block.querySelector('.hint-next');
+    if (nextBtn) {
+      if (visibleCount >= 3) {
+        nextBtn.style.display = 'none';
+      } else {
+        nextBtn.style.display = '';
+        nextBtn.textContent = visibleCount === 1 ? 'Næste hint (Uddyb)' : 'Næste hint (Udfordr)';
+      }
+    }
+  }
+
+  // ========================================
+  // VENN DIAGRAM
+  // ========================================
+  function updateVennDiagram() {
+    const filled = key => (state.fields[key] || '').trim().length > 20;
+    document.getElementById('circle-CK').classList.toggle('filled', filled('CK'));
+    document.getElementById('circle-PK').classList.toggle('filled', filled('PK'));
+    document.getElementById('circle-TK').classList.toggle('filled', filled('TK'));
+    document.getElementById('label-PCK').classList.toggle('filled', filled('PCK'));
+    document.getElementById('label-TCK').classList.toggle('filled', filled('TCK'));
+    document.getElementById('label-TPK').classList.toggle('filled', filled('TPK'));
+    document.getElementById('label-TPACK').classList.toggle('filled', filled('TPACK'));
+  }
+
+  // ========================================
+  // COMPLEXITY
+  // ========================================
+  function updateComplexity() {
+    const techCount = state.tags['TK-tek'].length;
+    const malCount = state.tags['CK-mal'].length;
+    document.getElementById('statTech').textContent = techCount;
+    document.getElementById('statMal').textContent = malCount;
+
+    const badge = document.getElementById('complexityBadge');
+    badge.classList.remove('simple', 'moderate', 'complex', 'empty');
+
+    if (techCount === 0 && malCount === 0) {
+      badge.classList.add('empty');
+      badge.textContent = 'Ikke vurderet';
+      return;
+    }
+
+    let level;
+    if (techCount <= 2 && malCount <= 2) {
+      level = 'simple';
+    } else if (techCount >= 5 && malCount >= 5) {
+      level = 'complex';
+    } else {
+      level = 'moderate';
+    }
+
+    badge.classList.add(level);
+    const labels = { simple: 'Simpel', moderate: 'Moderat', complex: 'Kompleks' };
+    badge.textContent = labels[level];
+  }
+
+  function toggleComplexityInfo() {
+    const info = document.getElementById('complexityInfo');
+    const btn = document.getElementById('complexityInfoToggle');
+    const isOpen = info.classList.toggle('open');
+    btn.textContent = isOpen ? 'Skjul forklaring' : 'Hvad betyder vurderingen?';
+  }
+
+  // ========================================
+  // PRINT HEADER
+  // ========================================
+  function updatePrintHeader() {
+    const title = state.forlobTitel || 'TPACK-analyse';
+    document.getElementById('printTitle').textContent = title;
+    document.getElementById('printSubtitle').textContent = state.forlobFag || '';
+  }
+
+  // ========================================
+  // VIGNETTES RENDER
+  // ========================================
+  function renderVignettes() {
+    const container = document.getElementById('vignetteContainer');
+    container.innerHTML = '';
+    vignettes.forEach((v, idx) => {
+      const div = document.createElement('div');
+      div.className = 'vignette';
+      const meta = v.meta.map(m => `<span class="vignette-tag ${m.cls}">${m.label}</span>`).join('');
+      div.innerHTML = `
+        <div class="vignette-meta">${meta}</div>
+        <h4></h4>
+        <p class="vignette-text"></p>
+        <button class="vignette-hint-toggle">Vis hint</button>
+        <div class="vignette-hint"></div>
+      `;
+      div.querySelector('h4').textContent = v.title;
+      div.querySelector('.vignette-text').textContent = v.text;
+      div.querySelector('.vignette-hint').textContent = v.hint;
+      div.querySelector('.vignette-hint-toggle').onclick = () => {
+        const showing = div.classList.toggle('show-hint');
+        div.querySelector('.vignette-hint-toggle').textContent = showing ? 'Skjul hint' : 'Vis hint';
+      };
+      container.appendChild(div);
+    });
+  }
+
+  // ========================================
+  // MODALS
+  // ========================================
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // ========================================
+  // EXPORT (print)
+  // ========================================
+  function exportPDF() {
+    window.print();
+  }
+
+  // ========================================
+  // RESET
+  // ========================================
+  // Reset-funktion (ikke længere knappet i UI, men kan kaldes via konsol hvis nødvendigt)
+  function resetAll() {
+    if (!confirm('Er du sikker på at du vil starte forfra? Alt nuværende indhold slettes.')) return;
+    state = {
+      forlobTitel: '',
+      forlobFag: '',
+      fields: { CK:'', PK:'', TK:'', PCK:'', TCK:'', TPK:'', TPACK:'' },
+      tags: { 'CK-mal': [], 'TK-tek': [] },
+      nextStep: { nextStep1: '', nextStep2: '', nextStep3: '' },
+      hintLayers: { CK:0, PK:0, TK:0, PCK:0, TCK:0, TPK:0, TPACK:0 }
+    };
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch(e) {}
+    applyStateToUI();
+    document.querySelectorAll('.hint-block').forEach(b => {
+      b.classList.remove('open');
+      const btn = b.querySelector('.hint-toggle');
+      if (btn) btn.textContent = 'Vis hint';
+    });
+    document.querySelectorAll('.hint-layer').forEach(l => l.classList.remove('visible'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ========================================
+  // INIT
+  // ========================================
+  renderVignettes();
+  loadState();
+</script>
+
+</body>
+</html>
